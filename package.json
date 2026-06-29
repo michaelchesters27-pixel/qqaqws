@@ -1,0 +1,18 @@
+{
+  "name": "gold-smart-money-machine-paid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paid Gold/XAUUSD Smart Money Machine with Stripe, Supabase access control, one-preview gate, and protected scanner.",
+  "engines": {
+    "node": "20.x",
+    "npm": ">=10 <11"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('Gold Smart Money Machine Paid build ready')\"",
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "stripe": "^17.5.0"
+  },
+  "devDependencies": {}
+}

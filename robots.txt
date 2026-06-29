@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /scanner.html
+Disallow: /login.html
+Disallow: /create-account.html
+Disallow: /forgot-password.html
+Disallow: /reset-password.html

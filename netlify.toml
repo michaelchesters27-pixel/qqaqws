@@ -1,0 +1,51 @@
+[build]
+  command = "npm run build"
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_VERSION = "10.8.2"
+  NPM_FLAGS = "--no-audit --no-fund"
+
+[functions]
+  node_bundler = "esbuild"
+
+[functions."scan-xau-smart-money"]
+  schedule = "*/5 * * * 1-5"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+
+[[headers]]
+  for = "/scanner.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/login.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/create-account.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+
+
+[[headers]]
+  for = "/forgot-password.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/reset-password.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+

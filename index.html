@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gold Smart Money Machine - Live XAU/USD Trading Dashboard</title>
+  <style>
+    :root{
+      --bg:#061014;
+      --bg2:#0b151b;
+      --panel:#0c1822;
+      --panel2:#102638;
+      --text:#eef7ff;
+      --muted:#aab8c7;
+      --line:rgba(255,255,255,.11);
+      --cyan:#4cecff;
+      --gold:#ffb21f;
+      --green:#1fe184;
+      --danger:#ff4d6d;
+      --shadow:0 28px 90px rgba(0,0,0,.45);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(76,236,255,.16), transparent 32%),
+        radial-gradient(circle at 86% 6%, rgba(255,178,31,.16), transparent 28%),
+        linear-gradient(135deg,#071215 0%,#071014 45%,#111407 100%);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+    a{text-decoration:none;color:inherit}
+    .page{width:min(1200px,calc(100% - 40px));margin:0 auto}
+    .nav{
+      position:sticky;top:16px;z-index:30;
+      display:flex;align-items:center;justify-content:space-between;gap:22px;
+      margin-top:20px;padding:14px 16px;border:1px solid var(--line);
+      border-radius:24px;background:rgba(5,13,19,.82);backdrop-filter:blur(18px);box-shadow:var(--shadow);
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:max-content}
+    .mark{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-weight:1000;color:#061014;background:linear-gradient(135deg,var(--gold),var(--cyan));box-shadow:0 0 34px rgba(76,236,255,.22)}
+    .brand strong{display:block;font-size:15px;letter-spacing:.01em}.brand span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .links{display:flex;gap:26px;color:var(--muted);font-size:14px;font-weight:800}.links a:hover{color:#fff}
+    .actions{display:flex;align-items:center;gap:10px}.btn{
+      appearance:none;border:1px solid var(--line);border-radius:16px;padding:13px 18px;
+      font-weight:950;letter-spacing:.01em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      transition:.18s ease;background:#0a121d;color:#fff;white-space:nowrap
+    }
+    .btn:hover{transform:translateY(-1px);border-color:rgba(76,236,255,.45)}
+    .btn.gold{background:linear-gradient(135deg,#ffd045,#ff9417);color:#071014;border:0;box-shadow:0 16px 38px rgba(255,178,31,.22)}
+    .btn.cyan{background:linear-gradient(135deg,rgba(76,236,255,.18),rgba(76,236,255,.06));border-color:rgba(76,236,255,.34)}
+    .btn.ghost{background:rgba(255,255,255,.03)}
+
+    .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;padding:74px 0 52px}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(76,236,255,.28);color:var(--cyan);background:rgba(76,236,255,.08);border-radius:999px;padding:11px 15px;font-size:12px;font-weight:1000;letter-spacing:.16em;text-transform:uppercase}
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(31,225,132,.12),0 0 24px rgba(31,225,132,.7)}
+    h1{font-size:clamp(58px,8vw,108px);line-height:.9;margin:28px 0 22px;letter-spacing:-.07em}
+    .lead{font-size:clamp(19px,2.2vw,25px);line-height:1.42;color:#d4dde6;max-width:760px;margin:0 0 30px}
+    .heroActions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.note{color:var(--muted);font-size:13px;margin-top:16px}
+    .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px;max-width:650px}.proof div{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:18px;padding:14px 15px}.proof b{font-size:19px}.proof span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+
+    .statusCard{border:1px solid rgba(76,236,255,.18);background:linear-gradient(180deg,rgba(15,39,58,.78),rgba(7,14,22,.92));border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .statusCard:before{content:"";position:absolute;inset:-1px;background:radial-gradient(circle at 35% 0%,rgba(76,236,255,.22),transparent 35%);pointer-events:none}.statusInner{position:relative}
+    .topline{display:flex;justify-content:space-between;align-items:center;color:#c9d5e0;font-weight:950}.live{display:inline-flex;align-items:center;gap:7px}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+    .readBox{margin-top:22px;border:1px solid rgba(76,236,255,.18);background:rgba(76,236,255,.055);border-radius:23px;padding:24px}
+    .label{color:#9fb0c3;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:1000}.readBox h2{font-size:28px;line-height:1.06;margin:14px 0 12px;letter-spacing:.02em}.readBox p{color:#d2dbe5;line-height:1.52;margin:0}
+    .miniGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.mini{border:1px solid var(--line);background:rgba(5,13,22,.52);border-radius:18px;padding:15px}.mini strong{display:block;font-size:18px;margin-top:8px}.strip{margin-top:14px;border:1px solid rgba(255,178,31,.22);background:rgba(255,178,31,.08);border-radius:18px;padding:15px;color:#ffe7b2;font-weight:900}
+
+    section{padding:54px 0}.sectionHead{max-width:790px;margin-bottom:24px}.sectionHead h3{font-size:clamp(32px,4vw,54px);line-height:.98;margin:0 0 14px;letter-spacing:-.045em}.sectionHead p{margin:0;color:#c6d1dd;font-size:18px;line-height:1.55}
+    .pain{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:34px}.painGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.painItem{border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.18);padding:20px;min-height:130px}.painItem b{display:block;font-size:18px;margin-bottom:8px}.painItem span{color:var(--muted);line-height:1.42}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{border:1px solid var(--line);border-radius:23px;background:rgba(5,14,22,.58);padding:24px;min-height:196px}.feature .icon{width:42px;height:42px;border-radius:14px;background:rgba(76,236,255,.12);display:grid;place-items:center;color:var(--cyan);font-weight:1000}.feature h4{font-size:21px;margin:18px 0 9px}.feature p{margin:0;color:#b8c5d3;line-height:1.52}
+
+    .previewShell{border:1px solid rgba(76,236,255,.22);border-radius:30px;background:rgba(7,16,24,.7);box-shadow:var(--shadow);overflow:hidden}.previewTop{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;border-bottom:1px solid var(--line);background:rgba(5,13,19,.74)}
+    .previewTop b{display:block}.previewTop span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.timer{display:none;border:1px solid rgba(255,178,31,.32);background:rgba(255,178,31,.1);color:#ffe2a1;border-radius:999px;padding:10px 14px;font-weight:1000}.previewArea{position:relative;height:680px;background:#050b10}.previewFrame{width:100%;height:100%;border:0;display:none;background:#061014}.previewPlaceholder{height:100%;display:grid;place-items:center;text-align:center;padding:34px}.previewPlaceholder h4{font-size:34px;letter-spacing:-.03em;margin:0 0 12px}.previewPlaceholder p{color:var(--muted);max-width:560px;line-height:1.5;margin:0 auto 22px}.locked .previewFrame{filter:blur(7px);opacity:.38}.lockOverlay{display:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,12,.32),rgba(3,8,12,.9));place-items:center;text-align:center;padding:26px}.lockBox{max-width:540px;border:1px solid rgba(255,255,255,.12);border-radius:26px;background:rgba(6,14,20,.9);padding:32px;box-shadow:var(--shadow)}.lockBox h4{font-size:36px;line-height:1;margin:0 0 12px}.lockBox p{color:#c9d5e0;line-height:1.55;margin:0 0 20px}.locked .lockOverlay{display:grid}
+
+    .pricing{display:grid;grid-template-columns:1fr .82fr;gap:22px;align-items:stretch}.priceCopy{border:1px solid var(--line);border-radius:var(--radius);padding:34px;background:linear-gradient(135deg,rgba(76,236,255,.08),rgba(255,255,255,.02))}.priceCopy h3{font-size:48px;line-height:1;margin:0 0 14px;letter-spacing:-.045em}.priceCopy p{color:#c6d1dd;font-size:18px;line-height:1.55;margin:0}.priceCard{border:1px solid rgba(255,178,31,.25);border-radius:var(--radius);padding:30px;background:linear-gradient(180deg,rgba(255,178,31,.14),rgba(8,13,20,.72));box-shadow:var(--shadow)}.priceLine{display:flex;align-items:flex-end;gap:8px;margin:20px 0}.pound{font-size:70px;font-weight:1000;letter-spacing:-.06em}.small{color:var(--muted)}.checks{display:grid;gap:12px;margin:22px 0}.checks div{display:flex;gap:10px;color:#dbe6f0}.checks div:before{content:"✓";color:var(--green);font-weight:1000}
+    footer{padding:42px 0 58px;color:#8796a7;font-size:13px;line-height:1.55;border-top:1px solid var(--line);margin-top:40px}
+
+    .previewModal{display:none;position:fixed;inset:0;z-index:80;background:rgba(1,6,10,.78);backdrop-filter:blur(14px);place-items:center;padding:20px}
+    .previewModal.open{display:grid}
+    .modalBox{width:min(520px,100%);border:1px solid rgba(76,236,255,.22);border-radius:28px;background:linear-gradient(180deg,rgba(14,30,42,.96),rgba(5,12,18,.98));box-shadow:var(--shadow);padding:28px}
+    .modalBox h4{font-size:34px;line-height:1;margin:0 0 10px;letter-spacing:-.035em}
+    .modalBox p{color:#c6d1dd;line-height:1.52;margin:0 0 18px}
+    .modalBox label{display:block;color:#9fb0c3;font-size:12px;font-weight:1000;text-transform:uppercase;letter-spacing:.14em;margin:0 0 8px}
+    .modalBox input{width:100%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#fff;border-radius:16px;padding:14px 15px;font-size:16px;outline:none}
+    .modalBox input:focus{border-color:rgba(76,236,255,.48)}
+    .modalActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.modalError{display:none;color:#ffb5c2;background:rgba(255,77,109,.09);border:1px solid rgba(255,77,109,.22);border-radius:16px;padding:12px;margin-top:14px;font-weight:800}.modalError.show{display:block}
+
+    .guideModal{display:none;position:fixed;inset:0;z-index:85;background:rgba(1,6,10,.78);backdrop-filter:blur(14px);place-items:center;padding:20px}
+    .guideModal.open{display:grid}
+    .guideBox{width:min(820px,100%);max-height:min(86vh,820px);overflow:auto;border:1px solid rgba(76,236,255,.22);border-radius:28px;background:linear-gradient(180deg,rgba(14,30,42,.98),rgba(5,12,18,.99));box-shadow:var(--shadow);padding:28px}
+    .guideTop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .guideTop h4{font-size:36px;line-height:1;margin:0;letter-spacing:-.04em}
+    .guideIntro{color:#c6d1dd;line-height:1.55;margin:0 0 18px;font-size:16px}
+    .guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .guideItem{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.035);border-radius:18px;padding:16px}
+    .guideItem b{display:block;font-size:17px;margin-bottom:8px;color:#fff}
+    .guideItem p{margin:0;color:#bac7d5;line-height:1.48;font-size:14px}
+    .guideRule{margin-top:14px;border:1px solid rgba(255,178,31,.28);background:rgba(255,178,31,.09);border-radius:18px;padding:16px;color:#ffe6ad;font-weight:900;line-height:1.45}
+    .guideChecklist{margin:14px 0 0;padding:16px;border:1px solid rgba(76,236,255,.18);background:rgba(76,236,255,.055);border-radius:18px}
+    .guideChecklist b{display:block;margin-bottom:10px}
+    .guideChecklist ol{margin:0;padding-left:22px;color:#dce8f2;line-height:1.65}
+    .guideClose{min-width:92px}
+
+
+    .adminMini{position:fixed;right:14px;bottom:14px;z-index:70;border:1px solid rgba(255,255,255,.12);background:rgba(5,13,19,.72);color:#93a4b7;border-radius:999px;padding:8px 10px;font-size:11px;font-weight:900;letter-spacing:.03em;cursor:pointer;backdrop-filter:blur(12px);opacity:.66}
+    .adminMini:hover{opacity:1;color:#fff;border-color:rgba(76,236,255,.34)}
+    .adminModal{display:none;position:fixed;inset:0;z-index:90;background:rgba(1,6,10,.72);backdrop-filter:blur(12px);place-items:end end;padding:0 18px 58px 18px}
+    .adminModal.open{display:grid}
+    .adminBox{width:min(320px,100%);border:1px solid rgba(255,255,255,.13);border-radius:22px;background:linear-gradient(180deg,rgba(13,26,36,.96),rgba(5,12,18,.98));box-shadow:var(--shadow);padding:18px}
+    .adminBox h4{margin:0 0 12px;font-size:18px;letter-spacing:-.02em}
+    .adminBox label{display:block;color:#9fb0c3;font-size:10px;font-weight:1000;text-transform:uppercase;letter-spacing:.14em;margin:0 0 8px}
+    .adminBox input{width:100%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#fff;border-radius:14px;padding:12px 13px;font-size:15px;outline:none}
+    .adminBox input:focus{border-color:rgba(76,236,255,.48)}
+    .adminBox .adminActions{display:flex;gap:8px;margin-top:12px}
+    .adminBox .adminActions .btn{padding:11px 13px;font-size:13px;flex:1}
+    .adminError{display:none;margin-top:10px;border:1px solid rgba(255,77,109,.2);background:rgba(255,77,109,.08);color:#ffb5c2;border-radius:13px;padding:9px 10px;font-size:13px}
+    .adminError.show{display:block}
+    .adminCaptchaWrap{display:none;margin-top:12px;min-height:65px}
+
+    @media(max-width:920px){.links{display:none}.hero,.pricing{grid-template-columns:1fr}.painGrid,.features{grid-template-columns:1fr 1fr}.statusCard{order:-1}.previewArea{height:620px}}
+    @media(max-width:620px){.page{width:min(100% - 24px,1200px)}.nav{top:8px;margin-top:10px;border-radius:18px}.brand span{display:none}.actions{gap:7px}.btn{padding:11px 13px;font-size:13px}.hero{padding-top:44px}.proof,.painGrid,.features,.miniGrid{grid-template-columns:1fr}h1{font-size:56px}.guideGrid{grid-template-columns:1fr}.guideTop{flex-direction:column}.previewTop{align-items:flex-start;flex-direction:column}.previewArea{height:560px}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="Gold Smart Money Machine home">
+        <div class="mark">Au</div>
+        <div><strong>Gold Smart Money Machine</strong><span>Live market roadmap</span></div>
+      </a>
+      <div class="links">
+        <a href="#preview">Live Preview</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" href="login.html">Login</a>
+        <a class="btn gold" href="trial.html">Sign Up</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><span class="pulse"></span> Live XAU/USD Intelligence Dashboard</div>
+          <h1>Stop Trading Gold Blind.</h1>
+          <p class="lead">A premium smart-money dashboard built to show XAU/USD traders the live market bias, BOS/CHoCH structure, liquidity targets, supply and demand zones, M5 bias-based Fib zones, and DXY confirmation — in plain English.</p>
+          <div class="heroActions">
+            <button class="btn gold" id="heroPreviewBtn">View Live Scanner</button>
+            <button class="btn cyan" id="guideBtn" type="button">View Scanner Guide</button>
+          </div>
+          <div class="note">7 Day Trial costs £1. Then £49/month unless cancelled.</div>
+          <div class="proof">
+            <div><b>Bias</b><span>Bullish / bearish / wait</span></div>
+            <div><b>Structure</b><span>BOS and CHoCH levels</span></div>
+            <div><b>Zones</b><span>Liquidity, supply, demand</span></div>
+          </div>
+        </div>
+
+        <aside class="statusCard" aria-label="Machine status preview">
+          <div class="statusInner">
+            <div class="topline"><span class="live">Machine Status</span><span>Live read</span></div>
+            <div class="readBox">
+              <div class="label">Current Read</div>
+              <h2>BIAS • STRUCTURE • LIQUIDITY</h2>
+              <p>The dashboard is built to slow the market down and show the areas that matter before a trader acts.</p>
+            </div>
+            <div class="miniGrid">
+              <div class="mini"><div class="label">Market Bias</div><strong>Live</strong></div>
+              <div class="mini"><div class="label">Liquidity</div><strong>Mapped</strong></div>
+              <div class="mini"><div class="label">Demand</div><strong>Tracked</strong></div>
+              <div class="mini"><div class="label">DXY Read</div><strong>Visual</strong></div>
+            </div>
+            <div class="strip">Limited live preview available before you join.</div>
+          </div>
+        </aside>
+      </section>
+
+      <section>
+        <div class="pain">
+          <div class="sectionHead">
+            <h3>Most traders don’t lose because they can’t trade. They lose because they trade without a roadmap.</h3>
+            <p>The Gold Smart Money Machine is built to show the key areas that matter before the trade decision is made — bias, structure, liquidity, supply and demand, M5 Fib retracement zones, and DXY confirmation.</p>
+          </div>
+          <div class="painGrid">
+            <div class="painItem"><b>They chase candles</b><span>Price moves first, they react late.</span></div>
+            <div class="painItem"><b>They ignore bias</b><span>Buying into bearish structure becomes expensive fast.</span></div>
+            <div class="painItem"><b>They miss liquidity</b><span>The market often hunts obvious stops before moving.</span></div>
+            <div class="painItem"><b>They overthink</b><span>Too many indicators. No clean read.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="preview">
+        <div class="sectionHead">
+          <h3>See the Gold scanner live before you join.</h3>
+          <p>Get a short live preview of the real Gold Smart Money Machine. See the bias, structure, zones, liquidity and DXY confirmation before starting your 7 Day Trial.</p>
+        </div>
+        <div class="previewShell" id="previewShell">
+          <div class="previewTop">
+            <div><b>Live Scanner Preview</b><span>A limited live preview of the real Gold dashboard.</span></div>
+            <div class="timer" id="timerPill">90s remaining</div>
+            <button class="btn gold" id="openPreviewBtn">View Live Scanner</button>
+          </div>
+          <div class="previewArea" id="previewArea">
+            <div class="previewPlaceholder" id="previewPlaceholder">
+              <div>
+                <h4>Press below to open the live scanner preview.</h4>
+                <p>See the live Gold market read before you join. The preview is limited, but full access is unlocked with the 7 Day Trial.</p>
+                <button class="btn cyan" id="placeholderBtn">View Live Scanner</button>
+              </div>
+            </div>
+            <iframe class="previewFrame" id="scannerFrame" src="about:blank" title="Gold Smart Money Machine live scanner preview"></iframe>
+            <div class="lockOverlay" id="lockOverlay">
+              <div class="lockBox">
+                <h4>Live Scanner Locked</h4>
+                <p>Your preview has ended. Activate the 7 Day Trial for £1 to keep watching the Gold Smart Money Machine live.</p>
+                <a class="btn gold" href="trial.html">Start 7 Day Trial</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="inside">
+        <div class="sectionHead">
+          <h3>One screen. The market read that matters.</h3>
+          <p>No noisy indicator mess. It shows the core smart-money areas traders actually need to respect.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><div class="icon">01</div><h4>Live Gold Bias</h4><p>Shows whether Gold is leaning bullish, bearish, or needs patience.</p></div>
+          <div class="feature"><div class="icon">02</div><h4>BOS & CHoCH</h4><p>Marks structure breaks and character changes so traders can map the chart properly.</p></div>
+          <div class="feature"><div class="icon">03</div><h4>Supply & Demand</h4><p>Highlights smart-money reaction zones where price may reject, defend, or break.</p></div>
+          <div class="feature"><div class="icon">04</div><h4>Liquidity Targets</h4><p>Shows where stops and obvious liquidity may be sitting before the next move.</p></div>
+          <div class="feature"><div class="icon">05</div><h4>DXY Confirmation</h4><p>Visual confirmation only: whether dollar pressure supports or fights the Gold read.</p></div>
+          <div class="feature"><div class="icon">06</div><h4>M5 Bias Fib</h4><p>Bullish bias watches buy retracement zones. Bearish bias watches sell retracement zones. No opposite-bias Fib noise.</p></div>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <div class="pricing">
+          <div class="priceCopy">
+            <h3>Start with a 7 Day Trial for £1.</h3>
+            <p>Get full access to the Gold Smart Money Machine for 7 days for £1. After the trial, continue for £49/month unless cancelled.</p>
+          </div>
+          <div class="priceCard">
+            <div class="label">7 Day Trial</div>
+            <div class="priceLine"><span class="pound">£1</span><span class="small">for 7 days</span></div>
+            <div class="checks">
+              <div>Then £49/month</div>
+              <div>Cancel anytime</div>
+              <div>Full live Gold dashboard</div>
+              <div>Simple monthly access</div>
+            </div>
+            <a class="btn gold" href="trial.html">Start 7 Day Trial</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      The Gold Smart Money Machine is a market-analysis and decision-support dashboard. It does not provide financial advice and does not guarantee profits. Trading XAU/USD carries risk.
+    </footer>
+  </div>
+
+
+  <div class="guideModal" id="guideModal" aria-hidden="true">
+    <div class="guideBox" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="guideTop">
+        <div>
+          <h4 id="guideTitle">How to Use the XAU/USD Smart Money Machine</h4>
+          <p class="guideIntro">The scanner gives you a simple market map before you trade Gold. It shows the direction, the key zones, the liquidity, the structure, and what to watch next.</p>
+        </div>
+        <button class="btn ghost guideClose" id="guideCloseBtn" type="button">Close</button>
+      </div>
+
+      <div class="guideGrid">
+        <div class="guideItem"><b>1. Start with the Bias</b><p>Bullish means XAU/USD is leaning up. Bearish means XAU/USD is leaning down. Neutral means wait. Main rule: trade with the bias, do not fight it.</p></div>
+        <div class="guideItem"><b>2. Watch Supply and Demand</b><p>Demand is where buyers may step in. Supply is where sellers may step in. These are not automatic buy or sell buttons — they are areas to watch for reaction.</p></div>
+        <div class="guideItem"><b>3. Check Liquidity</b><p>Buy-side liquidity sits above price. Sell-side liquidity sits below price. The market can move toward these areas before reversing or continuing.</p></div>
+        <div class="guideItem"><b>4. Read BOS and CHoCH</b><p>BOS shows a break of structure. CHoCH warns that character may be changing. If structure agrees with the bias, the read is stronger.</p></div>
+        <div class="guideItem"><b>5. Use DXY Confirmation</b><p>DXY is used as visual dollar-pressure confirmation. DXY with a Gold sell supports the bearish read. DXY against a Gold buy means dollar pressure is fighting the setup.</p></div>
+        <div class="guideItem"><b>6. Read the Plain-English Message</b><p>The scanner tells you what is happening in simple words: wait for demand, watch supply, liquidity nearby, structure mixed, or no clean trade yet.</p></div>
+      </div>
+
+      <div class="guideChecklist">
+        <b>Simple checklist before a trade:</b>
+        <ol>
+          <li>What is the bias?</li>
+          <li>Is price near supply or demand?</li>
+          <li>Is liquidity nearby?</li>
+          <li>Does structure agree?</li>
+          <li>Does DXY support or fight the Gold read?</li>
+          <li>Is the scanner saying wait or is the read clean?</li>
+        </ol>
+      </div>
+
+      <div class="guideRule">
+        The scanner is not a gambling button. It is a market map. The goal is simple: stop trading Gold blind, wait for better areas, trade with the bias, and let the scanner guide the decision.
+      </div>
+    </div>
+  </div>
+
+
+  <button class="adminMini" id="adminMiniBtn" type="button">Admin</button>
+
+  <div class="adminModal" id="adminModal" aria-hidden="true">
+    <div class="adminBox">
+      <h4>Admin</h4>
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" />
+      <div class="adminCaptchaWrap" id="adminCaptchaWrap"><div id="adminTurnstileWidget"></div></div>
+      <div class="adminActions">
+        <button class="btn gold" id="adminContinueBtn" type="button">Continue</button>
+        <button class="btn ghost" id="adminCloseBtn" type="button">Close</button>
+      </div>
+      <div class="adminError" id="adminError"></div>
+    </div>
+  </div>
+
+
+  <div class="previewModal" id="previewModal" aria-hidden="true">
+    <div class="modalBox">
+      <h4>Unlock your live preview.</h4>
+      <p>Enter your email to view the Gold Smart Money Machine live. Each visitor gets one limited preview before joining.</p>
+      <label for="previewEmail">Email address</label>
+      <input id="previewEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+      <div class="modalActions">
+        <button class="btn gold" id="unlockPreviewBtn">Unlock Live Preview</button>
+        <button class="btn ghost" id="closePreviewModalBtn">Close</button>
+      </div>
+      <div class="modalError" id="previewModalError"></div>
+    </div>
+  </div>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script>
+    const shell = document.getElementById('previewShell');
+    const frame = document.getElementById('scannerFrame');
+    const placeholder = document.getElementById('previewPlaceholder');
+    const timerPill = document.getElementById('timerPill');
+    const modal = document.getElementById('previewModal');
+    const modalError = document.getElementById('previewModalError');
+    const previewEmail = document.getElementById('previewEmail');
+    const unlockPreviewBtn = document.getElementById('unlockPreviewBtn');
+    const closePreviewModalBtn = document.getElementById('closePreviewModalBtn');
+    const guideBtn = document.getElementById('guideBtn');
+    const guideModal = document.getElementById('guideModal');
+    const guideCloseBtn = document.getElementById('guideCloseBtn');
+    const buttons = [document.getElementById('openPreviewBtn'), document.getElementById('placeholderBtn'), document.getElementById('heroPreviewBtn')];
+    const adminMiniBtn = document.getElementById('adminMiniBtn');
+    const adminModal = document.getElementById('adminModal');
+    const adminPassword = document.getElementById('adminPassword');
+    const adminContinueBtn = document.getElementById('adminContinueBtn');
+    const adminCloseBtn = document.getElementById('adminCloseBtn');
+    const adminError = document.getElementById('adminError');
+    const adminCaptchaWrap = document.getElementById('adminCaptchaWrap');
+    let publicConfig = null;
+    let adminTurnstileSiteKey = '';
+    let adminTurnstileWidgetId = null;
+    let interval = null;
+    let active = false;
+
+    function showGuide(){
+      guideModal.classList.add('open');
+      guideModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeGuide(){
+      guideModal.classList.remove('open');
+      guideModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function browserId(){
+      const key = 'xau_smm_browser_id';
+      let id = localStorage.getItem(key);
+      if(!id){ id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); localStorage.setItem(key, id); }
+      return id;
+    }
+    function showPreviewModal(){
+      if(active) return;
+      modalError.classList.remove('show');
+      modalError.textContent = '';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => previewEmail.focus(), 30);
+    }
+    function closePreviewModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    function startTimer(seconds){
+      let remaining = seconds || 90;
+      timerPill.textContent = remaining + 's remaining';
+      interval = setInterval(() => {
+        remaining -= 1;
+        timerPill.textContent = remaining + 's remaining';
+        if(remaining <= 0){
+          clearInterval(interval);
+          timerPill.textContent = 'Preview ended';
+          shell.classList.add('locked');
+          buttons.forEach(btn => { if(btn) btn.disabled = false; });
+        }
+      }, 1000);
+    }
+    async function unlockPreview(){
+      const email = previewEmail.value.trim().toLowerCase();
+      if(!email || !email.includes('@')){
+        modalError.textContent = 'Enter a valid email address to unlock the preview.';
+        modalError.classList.add('show');
+        return;
+      }
+      unlockPreviewBtn.disabled = true;
+      unlockPreviewBtn.textContent = 'Checking...';
+      try{
+        const res = await fetch('/.netlify/functions/start-preview', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, browser_id: browserId() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if(!res.ok) throw new Error(data.message || data.error || 'Preview could not be started.');
+        active = true;
+        closePreviewModal();
+        shell.classList.remove('locked');
+        placeholder.style.display = 'none';
+        frame.style.display = 'block';
+        frame.src = 'scanner.html?preview_token=' + encodeURIComponent(data.preview_token);
+        timerPill.style.display = 'inline-flex';
+        buttons.forEach(btn => { if(btn) btn.disabled = true; });
+        document.getElementById('preview').scrollIntoView({behavior:'smooth', block:'start'});
+        startTimer(data.seconds || 90);
+      }catch(e){
+        modalError.textContent = e.message || 'Preview already used. Start the 7 Day Trial to continue.';
+        modalError.classList.add('show');
+      }finally{
+        unlockPreviewBtn.disabled = false;
+        unlockPreviewBtn.textContent = 'Unlock Live Preview';
+      }
+    }
+
+
+    async function loadPublicConfig(){
+      if(publicConfig) return publicConfig;
+      const res = await fetch('/.netlify/functions/config', { cache: 'no-store' });
+      if(!res.ok) return {};
+      publicConfig = await res.json().catch(() => ({}));
+      return publicConfig || {};
+    }
+    function waitForTurnstile(){
+      return new Promise(resolve => {
+        let tries = 0;
+        const tick = () => {
+          if(window.turnstile) return resolve(true);
+          tries += 1;
+          if(tries > 80) return resolve(false);
+          setTimeout(tick, 100);
+        };
+        tick();
+      });
+    }
+    async function setupAdminTurnstile(){
+      try{
+        const cfg = await loadPublicConfig();
+        adminTurnstileSiteKey = cfg.turnstileSiteKey || '';
+        if(!adminTurnstileSiteKey || !adminCaptchaWrap) return;
+        const ready = await waitForTurnstile();
+        if(!ready) return;
+        adminCaptchaWrap.style.display = 'block';
+        if(adminTurnstileWidgetId === null){
+          adminTurnstileWidgetId = window.turnstile.render('#adminTurnstileWidget', { sitekey: adminTurnstileSiteKey, theme: 'dark' });
+        }
+      }catch(e){}
+    }
+    function getAdminTurnstileToken(){
+      if(!adminTurnstileSiteKey) return '';
+      const token = window.turnstile?.getResponse(adminTurnstileWidgetId) || '';
+      if(!token) throw new Error('Complete the security check first.');
+      return token;
+    }
+    function resetAdminTurnstile(){
+      if(adminTurnstileSiteKey && window.turnstile && adminTurnstileWidgetId !== null){
+        window.turnstile.reset(adminTurnstileWidgetId);
+      }
+    }
+
+    function showAdminModal(){
+      adminError.classList.remove('show');
+      adminError.textContent = '';
+      adminModal.classList.add('open');
+      adminModal.setAttribute('aria-hidden', 'false');
+      setupAdminTurnstile();
+      setTimeout(() => adminPassword.focus(), 30);
+    }
+    function closeAdminModal(){
+      adminModal.classList.remove('open');
+      adminModal.setAttribute('aria-hidden', 'true');
+    }
+    async function submitAdmin(){
+      let turnstile_token = '';
+      try{ turnstile_token = getAdminTurnstileToken(); }catch(e){ adminError.textContent = e.message; adminError.classList.add('show'); return; }
+      const password = adminPassword.value;
+      if(!password){
+        adminError.textContent = 'Incorrect password.';
+        adminError.classList.add('show');
+        return;
+      }
+      adminContinueBtn.disabled = true;
+      adminContinueBtn.textContent = 'Checking...';
+      try{
+        const res = await fetch('/.netlify/functions/admin-login', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ password, turnstile_token })
+        });
+        const data = await res.json().catch(() => ({}));
+        if(!res.ok || !data.token) throw new Error(data.error || 'Incorrect password.');
+        localStorage.setItem('xau_smm_admin_token', data.token);
+        location.href = 'scanner.html';
+      }catch(e){
+        resetAdminTurnstile();
+        adminError.textContent = e.message || 'Incorrect password.';
+        adminError.classList.add('show');
+      }finally{
+        adminContinueBtn.disabled = false;
+        adminContinueBtn.textContent = 'Continue';
+      }
+    }
+
+    buttons.forEach(btn => { if(btn) btn.addEventListener('click', showPreviewModal); });
+    if(guideBtn) guideBtn.addEventListener('click', showGuide);
+    if(guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+    if(guideModal) guideModal.addEventListener('click', e => { if(e.target === guideModal) closeGuide(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && guideModal.classList.contains('open')) closeGuide(); });
+    unlockPreviewBtn.addEventListener('click', unlockPreview);
+    closePreviewModalBtn.addEventListener('click', closePreviewModal);
+    previewEmail.addEventListener('keydown', e => { if(e.key === 'Enter') unlockPreview(); });
+    modal.addEventListener('click', e => { if(e.target === modal) closePreviewModal(); });
+    adminMiniBtn.addEventListener('click', showAdminModal);
+    adminCloseBtn.addEventListener('click', closeAdminModal);
+    adminContinueBtn.addEventListener('click', submitAdmin);
+    adminPassword.addEventListener('keydown', e => { if(e.key === 'Enter') submitAdmin(); });
+    adminModal.addEventListener('click', e => { if(e.target === adminModal) closeAdminModal(); });
+  </script>
+</body>
+</html>
